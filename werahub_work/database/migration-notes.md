@@ -1,6 +1,6 @@
 # Wera Hub Database Notes
 
-The application currently expects Oracle tables in the `JEFF` schema. If you use another schema, either update the SQL names in the servlets or create synonyms for these tables.
+The application uses unqualified table names (`WH_USERS`, `WH_ENTERPRISES`, `WH_CASUAL_GIGS`), so they resolve against the default schema of the connected database user. On Oracle, connect as the schema owner (e.g. `JEFF`); on H2, the tables are created automatically when the `dev` profile is active.
 
 ## Tables
 

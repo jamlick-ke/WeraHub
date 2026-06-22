@@ -42,8 +42,8 @@ public class LoginServlet extends HttpServlet {
         }
 
         String sqlQuery = "SELECT u.EMAIL, u.FULL_NAME, u.PASSWORD, e.ENTERPRISE_ID, e.COMPANY_NAME "
-                + "FROM JEFF.WH_USERS u "
-                + "LEFT JOIN JEFF.WH_ENTERPRISES e ON u.EMAIL = e.ADMIN_EMAIL "
+                + "FROM WH_USERS u "
+                + "LEFT JOIN WH_ENTERPRISES e ON u.EMAIL = e.ADMIN_EMAIL "
                 + "WHERE u.EMAIL = ?";
 
         try {
@@ -116,7 +116,7 @@ public class LoginServlet extends HttpServlet {
         }
 
         try (PreparedStatement pstmt =
-                     conn.prepareStatement("UPDATE JEFF.WH_USERS SET PASSWORD = ? WHERE EMAIL = ?")) {
+                     conn.prepareStatement("UPDATE WH_USERS SET PASSWORD = ? WHERE EMAIL = ?")) {
             pstmt.setString(1, PasswordUtil.hashPassword(plainPassword));
             pstmt.setString(2, email);
             pstmt.executeUpdate();
