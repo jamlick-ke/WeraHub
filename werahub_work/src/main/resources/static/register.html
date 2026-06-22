@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wera Hub - Gateway to Premium Digital Gigs</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+        .card-container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            /* Reduced pitch tilt angle by 20% (from 5deg to 4deg) for cleaner layout readability */
+            transform: perspective(800px) rotateX(4deg);
+            transition: transform 0.4s ease;
+            width: 100%;
+            max-width: 450px;
+        }
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header-section h1 {
+            font-size: 28px;
+            color: #1a1a2e;
+            margin: 0 0 5px 0;
+            font-weight: 800;
+        }
+        .header-section p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        /* Role Toggle Switcher Design */
+        .role-switcher {
+            display: flex;
+            background: #eef2f5;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .role-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #7f8c8d;
+            transition: all 0.2s ease;
+        }
+        .role-btn.active {
+            background: #1a1a2e;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* Form Controls */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 14px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            color: #2c3e50;
+            transition: border-color 0.2s ease;
+        }
+        .input-group input:focus {
+            border-color: #1a1a2e;
+            outline: none;
+        }
+
+        /* Phone Input Layout Split */
+        .phone-container {
+            display: flex;
+            gap: 10px;
+        }
+        .phone-prefix {
+            width: 110px;
+            padding: 12px;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            background: #f8f9fa;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Button Hover Pop Effect */
+        .form-button {
+            background: #1a1a2e;
+            color: #ffffff;
+            padding: 15px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            /* Transitions for scaling and shadow shifts */
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.2s ease, 
+                        background-color 0.2s ease;
+            margin-top: 10px;
+        }
+        .form-button:hover {
+            background: #252542;
+            transform: scale(1.03) translateY(-3px); /* Physically pops closer to user cursor */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18); /* Deepens drop shadow */
+        }
+        .form-button:active {
+            transform: scale(0.99) translateY(-1px);
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        .footer-link a {
+            color: #2980b9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .footer-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card-container">
+    <div class="header-section">
+        <h1>Wera Hub</h1>
+        <p>Your gateway to premium digital gigs</p>
+    </div>
+
+    <div class="role-switcher">
+        <button type="button" class="role-btn active" id="btnPersonal" onclick="setRole('WORKER')">Personal</button>
+        <button type="button" class="role-btn" id="btnEnterprise" onclick="setRole('ENTERPRISE')">Enterprise</button>
+    </div>
+
+    <form action="RegisterServlet" method="POST">
+        <input type="hidden" name="role" id="userRole" value="WORKER">
+
+        <div class="input-group">
+            <label id="lblFullName">Full Name</label>
+            <input type="text" name="fullName" placeholder="John Doe" required>
+        </div>
+
+        <div class="input-group">
+            <label id="lblIdCard">National ID Number</label>
+            <input type="text" name="nationalIdOrReg" placeholder="e.g., 12345678" required>
+        </div>
+
+        <div class="input-group">
+            <label>Phone Number</label>
+            <div class="phone-container">
+                <div class="phone-prefix">+254 (KE)</div>
+                <input type="tel" name="phone" placeholder="712345678" required style="flex: 1;">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Base Location</label>
+            <input type="text" name="location" placeholder="e.g., Nairobi, Kilimani" required>
+        </div>
+
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="john@example.com" required>
+        </div>
+
+        <div class="input-group">
+            <label>Create Password</label>
+            <input type="password" name="password" placeholder="minimum 8 characters" minlength="8" required>
+        </div>
+
+        <button type="submit" class="form-button">Create Account</button>
+    </form>
+
+    <div class="footer-link">
+        Already have an account? <a href="login.html">Log In</a>
+    </div>
+</div>
+
+<script>
+    function setRole(roleType) {
+        document.getElementById('userRole').value = roleType;
+        const personalBtn = document.getElementById('btnPersonal');
+        const enterpriseBtn = document.getElementById('btnEnterprise');
+        const lblFullName = document.getElementById('lblFullName');
+        const lblIdCard = document.getElementById('lblIdCard');
+
+        if(roleType === 'WORKER') {
+            personalBtn.classList.add('active');
+            enterpriseBtn.classList.remove('active');
+            lblFullName.innerText = "Full Name";
+            lblIdCard.innerText = "National ID Number";
+        } else {
+            enterpriseBtn.classList.add('active');
+            personalBtn.classList.remove('active');
+            lblFullName.innerText = "Company / Enterprise Name";
+            lblIdCard.innerText = "Business Registration Number";
+        }
+    }
+</script>
+</body>
+</html>

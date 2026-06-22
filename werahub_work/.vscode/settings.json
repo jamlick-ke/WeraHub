@@ -1,0 +1,13 @@
+{
+    "liveServer.settings.port": 5501,
+    "cSpell.words": [
+        "Glassmorphism",
+        "orclpdb",
+        "pstmt"
+    ],
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar",
+        "c:\\WeraHubLibs\\jakarta.servlet-api-6.0.0.jar",
+        "c:\\WeraHubLibs\\ojdbc11-21.9.0.0.jar"
+    ]
+}

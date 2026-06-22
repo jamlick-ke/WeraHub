@@ -1,0 +1,9 @@
+target/
+*.class
+*.war
+*.jar
+.env
+.idea/
+.classpath
+.project
+.settings/

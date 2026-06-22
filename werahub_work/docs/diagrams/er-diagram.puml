@@ -1,0 +1,49 @@
+@startuml er-diagram
+title Wera Hub - Database Schema (ER)
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+hide circle
+skinparam linetype ortho
+
+entity "WH_USERS" as users {
+  *EMAIL : VARCHAR2(254) <<PK>>
+  --
+  FULL_NAME : VARCHAR2(120)
+  PASSWORD : VARCHAR2(255)  ' PBKDF2 hash
+  NATIONAL_ID : VARCHAR2(120)
+  PHONE : VARCHAR2(20)
+  LOCATION : VARCHAR2(120)
+  ROLE : VARCHAR2(20)  ' WORKER | ENTERPRISE
+  CREATED_AT / UPDATED_AT : TIMESTAMP
+}
+
+entity "WH_ENTERPRISES" as ent {
+  *ENTERPRISE_ID : NUMBER <<PK>>
+  --
+  COMPANY_NAME : VARCHAR2(160)
+  ADMIN_EMAIL : VARCHAR2(254) <<FK, UQ>>
+  BUSINESS_REGISTRATION_NUMBER : VARCHAR2(120)
+  CREATED_AT / UPDATED_AT : TIMESTAMP
+}
+
+entity "WH_CASUAL_GIGS" as gigs {
+  *GIG_ID : NUMBER <<PK>>
+  --
+  EMPLOYER_EMAIL : VARCHAR2(254) <<FK>>
+  ENTERPRISE_ID : NUMBER <<FK, nullable>>
+  GIG_TITLE : VARCHAR2(120)
+  GIG_DESCRIPTION : VARCHAR2(2000)
+  WORKERS_NEEDED : NUMBER(6)
+  PAY_PER_HEAD : NUMBER(12,2)
+  LOCATION_MODE : VARCHAR2(40)
+  TARGET_LOCATION : VARCHAR2(120)
+  POSTER_TYPE : VARCHAR2(20)  ' INDIVIDUAL | ENTERPRISE
+  STATUS : VARCHAR2(30)  ' OPEN | ASSIGNED | COMPLETED | CANCELLED
+  CREATED_AT / UPDATED_AT : TIMESTAMP
+}
+
+users ||--o{ gigs : "posts (EMPLOYER_EMAIL)"
+users ||--o| ent : "administers (ADMIN_EMAIL)"
+ent ||--o{ gigs : "owns (ENTERPRISE_ID)"
+
+@enduml

@@ -1,0 +1,35 @@
+@startuml gig-posting-flow
+title Wera Hub - Gig Posting Data Flow
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+
+start
+:User submits gig form\n(personal or enterprise dashboard);
+:SecurityFilter applies headers\n+ same-origin check;
+if (Same origin?) then (no)
+  :HTTP 403 Forbidden;
+  stop
+else (yes)
+endif
+:Servlet.doPost();
+if (Authenticated session?) then (no)
+  :Redirect to login.html;
+  stop
+else (yes)
+endif
+:Parse + validate form\n(InputValidator);
+if (Valid input?) then (no)
+  :Redirect ...dashboard.html?error=invalid_gig;
+  stop
+else (yes)
+endif
+:Database.getConnection();
+:INSERT INTO WH_CASUAL_GIGS\n(parameterized statement);
+if (rows inserted > 0?) then (yes)
+  :Redirect ...dashboard.html?status=gig_broadcasted;
+else (no)
+  :Redirect ...dashboard.html?status=posting_failed;
+endif
+stop
+
+@enduml

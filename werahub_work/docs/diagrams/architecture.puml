@@ -1,0 +1,75 @@
+@startuml architecture
+title Wera Hub - System Architecture
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName "Segoe UI"
+skinparam rectangle {
+  BackgroundColor #F5F7FA
+  BorderColor #1A1A2E
+}
+
+actor "Browser\n(static HTML + JS)" as Browser
+
+node "Spring Boot Application (embedded Tomcat 10.1)" as Container {
+  [WerahubApplication\n(@SpringBootApplication)] as Boot
+  [WebConfig\n(servlet + filter registration)] as WebCfg
+  [SecurityFilter\n(headers + same-origin CSRF)] as Filter
+
+  package "controller" {
+    [RegisterServlet] as Reg
+    [LoginServlet] as Login
+    [ForgotPasswordServlet] as Forgot
+    [PostCasualGigServlet] as Casual
+    [PostGigServlet] as Enterprise
+  }
+
+  package "Util" {
+    [AppConfig] as Cfg
+    [Database\n(pool-aware)] as Db
+    [InputValidator] as Val
+    [PasswordUtil] as Pwd
+    [LoginRateLimiter] as Rate
+  }
+
+  [HikariCP DataSource\n(Spring-managed)] as Pool
+}
+
+database "Oracle Database\n(WH_USERS, WH_ENTERPRISES,\nWH_CASUAL_GIGS)" as Oracle
+
+Boot ..> WebCfg : registers
+WebCfg ..> Filter : /*
+WebCfg ..> Reg
+WebCfg ..> Login
+WebCfg ..> Forgot
+WebCfg ..> Casual
+WebCfg ..> Enterprise
+Boot ..> Pool : auto-configures
+Pool ..> Db : injected by DataSourceBridge
+
+Browser --> Filter : HTTP (HTML form POST/GET)
+Filter --> Reg
+Filter --> Login
+Filter --> Forgot
+Filter --> Casual
+Filter --> Enterprise
+
+Reg ..> Val
+Reg ..> Pwd
+Reg ..> Db
+Login ..> Val
+Login ..> Pwd
+Login ..> Rate
+Login ..> Db
+Forgot ..> Val
+Forgot ..> Pwd
+Forgot ..> Rate
+Forgot ..> Db
+Casual ..> Val
+Casual ..> Db
+Enterprise ..> Val
+Enterprise ..> Db
+Db ..> Cfg : fallback (no pool)
+Db --> Pool : borrow connection
+Pool --> Oracle : JDBC (ojdbc11)
+
+@enduml

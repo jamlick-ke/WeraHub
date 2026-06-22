@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wera Hub - Access Portal</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card-container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            /* Matching 20% de-tilt constraint (4deg instead of 5deg) */
+            transform: perspective(800px) rotateX(4deg);
+            width: 100%;
+            max-width: 400px;
+        }
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header-section h1 {
+            font-size: 28px;
+            color: #1a1a2e;
+            margin: 0 0 5px 0;
+            font-weight: 800;
+        }
+        .header-section p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Form Fields */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 14px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: border-color 0.2s ease;
+        }
+        .input-group input:focus {
+            border-color: #1a1a2e;
+            outline: none;
+        }
+
+        /* Button Hover Pop Properties */
+        .form-button {
+            background: #1a1a2e;
+            color: #ffffff;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.2s ease, 
+                        background-color 0.2s ease;
+        }
+        .form-button:hover {
+            background: #252542;
+            transform: scale(1.03) translateY(-2px); /* Scale pop and slight lifting motion */
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Alerts & Helpers */
+        .alert-banner {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+            font-weight: 500;
+        }
+        .alert-danger { background: #ffe3e3; color: #d63031; border: 1px solid #ffcbcb; }
+        .alert-success { background: #e3fcef; color: #10ac84; border: 1px solid #c1f7da; }
+
+        .utility-links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .utility-links a {
+            color: #2980b9;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .utility-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card-container">
+    <div class="header-section">
+        <h1>Wera Hub</h1>
+        <p>Log in to access your dashboard portal</p>
+    </div>
+
+    <div id="alertBox" class="alert-banner"></div>
+
+    <form action="LoginServlet" method="POST">
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="john@example.com" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="form-button">Secure Log In</button>
+    </form>
+
+    <div class="utility-links">
+        <a href="forgot_password.html" style="color: #e74c3c; font-weight: 600;">Forgot Password?</a>
+        <a href="register.html">Create Account</a>
+    </div>
+</div>
+
+<script>
+    // Inspect URL parameters to surface back-end security messages dynamically
+    const urlParams = new URLSearchParams(window.location.search);
+    const error = urlParams.get('error');
+    const remaining = urlParams.get('remaining');
+    const registration = urlParams.get('registration');
+    const reset = urlParams.get('reset');
+    
+    const alertBox = document.getElementById('alertBox');
+
+    if (error === 'max_trials_reached' || error === 'locked') {
+        alertBox.className = "alert-banner alert-danger";
+        alertBox.innerText = "Account Locked. Too many wrong entry attempts. Use 'Forgot Password' to authenticate via email.";
+        alertBox.style.display = "block";
+    } else if (error === 'invalid_credentials' || error === 'server_unavailable') {
+        alertBox.className = "alert-banner alert-danger";
+        if (remaining) {
+            alertBox.innerText = "Invalid credentials. You have " + remaining + " login attempts left.";
+        } else if (error === 'server_unavailable') {
+            alertBox.innerText = "Service is temporarily unavailable. Please try again shortly.";
+        } else {
+            alertBox.innerText = "Invalid email or password parameters.";
+        }
+        alertBox.style.display = "block";
+    } else if (registration === 'success') {
+        alertBox.className = "alert-banner alert-success";
+        alertBox.innerText = "Registration complete! You can now log into Wera Hub.";
+        alertBox.style.display = "block";
+    } else if (reset === 'success') {
+        alertBox.className = "alert-banner alert-success";
+        alertBox.innerText = "Password updated successfully. Account unlocked.";
+        alertBox.style.display = "block";
+    }
+</script>
+</body>
+</html>

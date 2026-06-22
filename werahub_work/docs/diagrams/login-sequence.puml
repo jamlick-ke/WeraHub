@@ -1,0 +1,46 @@
+@startuml login-sequence
+title Wera Hub - Login Request / Response Cycle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+autonumber
+
+actor User
+participant "login.html" as Page
+participant "Spring Boot\n(embedded Tomcat)" as Boot
+participant "SecurityFilter" as Filter
+participant "LoginServlet" as Servlet
+participant "LoginRateLimiter" as Rate
+participant "Database" as Db
+database "Oracle" as Oracle
+participant "PasswordUtil" as Pwd
+
+User -> Page : enter email + password
+Page -> Boot : POST /LoginServlet
+Boot -> Filter : dispatch (registered filter)
+Filter -> Filter : set security headers\n+ verify same-origin
+Filter -> Servlet : doPost()
+Servlet -> Servlet : InputValidator.normalizeEmail()
+Servlet -> Rate : isLocked(email)?
+alt account locked
+  Rate --> Servlet : true
+  Servlet -> Page : 302 login.html?error=locked
+else not locked
+  Rate --> Servlet : false
+  Servlet -> Db : getConnection()
+  Db -> Oracle : SELECT user + enterprise\n(pooled HikariCP connection)
+  Oracle --> Servlet : row (or none)
+  Servlet -> Pwd : checkPassword(input, stored)
+  alt valid credentials
+    Pwd --> Servlet : true
+    Servlet -> Rate : reset(email)
+    Servlet -> Oracle : rehash legacy password (if needed)
+    Servlet -> Page : 302 personal/enterprise_dashboard.html
+  else invalid credentials
+    Pwd --> Servlet : false
+    Servlet -> Rate : recordFailure(email)
+    Rate --> Servlet : remaining attempts
+    Servlet -> Page : 302 login.html?error=invalid_credentials&remaining=N
+  end
+end
+
+@enduml

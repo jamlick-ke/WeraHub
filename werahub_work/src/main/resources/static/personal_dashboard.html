@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wera Hub - Local Access Portal</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary-navy: #1a1a2e;
+            --secondary-slate: #252542;
+            --vibrant-purple: #8e44ad;
+            --accent-gold: #f1c40f;
+            --emerald-green: #2ecc71;
+            --light-bg: #f5f7fa;
+            --text-dark: #2c3e50;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--primary-navy);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 {
+            margin: 0 0 30px 0;
+            font-size: 24px;
+            font-weight: 800;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #b2bec3;
+            border: none;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .nav-btn.active {
+            background-color: var(--secondary-slate);
+            color: var(--white);
+        }
+
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-header {
+            background-color: var(--white);
+            height: 75px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            z-index: 10;
+        }
+
+        .toggle-container {
+            display: flex;
+            background: var(--light-bg);
+            padding: 4px;
+            border-radius: 30px;
+            border: 1px solid #dcdde1;
+        }
+
+        .toggle-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            background: transparent;
+            color: #7f8c8d;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-btn.active {
+            background-color: var(--vibrant-purple);
+            color: var(--white);
+            box-shadow: 0 2px 8px rgba(142, 68, 173, 0.3);
+        }
+
+        /* Bidirectional Reputation Badges Matrix */
+        .reputation-badges-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .trust-badge {
+            color: var(--white);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .badge-worker { background: linear-gradient(135deg, var(--vibrant-purple), #6c5ce7); }
+        .badge-employer { background: linear-gradient(135deg, #2c3e50, #34495e); }
+
+        .content-body {
+            flex: 1;
+            display: flex;
+            padding: 30px;
+            gap: 30px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .form-panel {
+            flex: 1;
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            height: fit-content;
+        }
+
+        .feed-panel {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        .field-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #34495e;
+        }
+
+        .field-group input, .field-group select, .field-group textarea {
+            padding: 10px 14px;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: var(--white);
+            font-family: inherit;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .row-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .save-btn {
+            background-color: var(--primary-navy);
+            color: var(--white);
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.2s ease;
+        }
+
+        /* Segmented View Subview Manager Controls */
+        .view-switcher-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .radar-header {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary-navy);
+            margin: 0;
+        }
+
+        .view-pill-box {
+            display: flex;
+            background: #e2e8f0;
+            padding: 3px;
+            border-radius: 8px;
+        }
+
+        .view-pill {
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+            color: #64748b;
+            transition: all 0.1s ease;
+        }
+
+        .view-pill.active {
+            background: var(--white);
+            color: var(--primary-navy);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        #radarMap {
+            width: 100%;
+            height: 250px;
+            border-radius: 12px;
+            border: 1px solid #bdc3c7;
+        }
+
+        /* Distanced Text List Framework Layout */
+        #radarList {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .list-item-row {
+            background: var(--white);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.01);
+        }
+
+        .list-item-info h5 { margin: 0 0 4px 0; font-size: 14px; color: var(--primary-navy); }
+        .list-item-info p { margin: 0; font-size: 12px; color: #7f8c8d; }
+        .distance-tag { background: #edf2f7; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--text-dark); }
+
+        .gig-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            border-left: 4px solid var(--vibrant-purple);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gig-details h4 { margin: 0 0 4px 0; font-size: 15px; color: var(--primary-navy); }
+        .gig-details p { margin: 0; font-size: 12px; color: #7f8c8d; }
+
+        .price-tag { font-weight: 700; color: var(--emerald-green); font-size: 15px; text-align: right; margin-bottom: 4px; }
+        .apply-btn { background-color: var(--vibrant-purple); color: var(--white); border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        .history-card { background-color: var(--white); border-radius: 12px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); border-left: 4px solid var(--accent-gold); margin-bottom: 10px; }
+        .history-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .stars { color: var(--accent-gold); }
+        .review-text { margin: 0; font-size: 12px; color: #555; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Wera Hub</h2>
+        <button class="nav-btn active" id="sideNavTitle">🛠️ Technician Hub</button>
+        <button class="nav-btn" onclick="window.location.href='login.html'" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">🚪 Sign Out</button>
+    </div>
+
+    <div class="workspace">
+        <div class="top-header">
+            <div class="toggle-container">
+                <button type="button" class="toggle-btn active" id="modeWorker" onclick="togglePlatformMode('WORKER')">Find Work (Hustler)</button>
+                <button type="button" class="toggle-btn" id="modeEmployer" onclick="togglePlatformMode('EMPLOYER')">Hire Help (Employer)</button>
+            </div>
+
+            <div class="reputation-badges-wrapper">
+                <div class="trust-badge badge-worker">
+                    <span>🛠️ Worker Trust:</span>
+                    <strong>4.9 / 5.0</strong>
+                    <span style="font-size: 10px; opacity: 0.8;">(14 jobs)</span>
+                </div>
+                <div class="trust-badge badge-employer">
+                    <span>💼 Employer Trust:</span>
+                    <strong>4.7 / 5.0</strong>
+                    <span style="font-size: 10px; opacity: 0.8;">(3 paid)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <div class="form-panel" id="actionDeck"></div>
+
+            <div class="feed-panel">
+                <div>
+                    <div class="view-switcher-row">
+                        <h3 class="radar-header" id="radarTitle">kwani radar ni gani? (gigs available)</h3>
+                        <div class="view-pill-box">
+                            <button class="view-pill active" id="pillMap" onclick="toggleRadarDisplay('MAP')">Map Radar</button>
+                            <button class="view-pill" id="pillList" onclick="toggleRadarDisplay('LIST')">List View</button>
+                        </div>
+                    </div>
+                     
+                    <div id="radarMap"></div>
+
+                    <div id="radarList">
+                        <div class="list-item-row">
+                            <div class="list-item-info">
+                                <h5>Short-term LAN Network Auditing</h5>
+                                <p>Upper Hill, Nairobi • KES 7,500</p>
+                            </div>
+                            <span class="distance-tag">📍 0.8 km away</span>
+                        </div>
+                        <div class="list-item-row">
+                            <div class="list-item-info">
+                                <h5>House Cleaning &amp; Laundry</h5>
+                                <p>CBD Apartments • KES 1,200</p>
+                            </div>
+                            <span class="distance-tag">📍 2.3 km away</span>
+                        </div>
+                        <div class="list-item-row">
+                            <div class="list-item-info">
+                                <h5>Grass Cutting &amp; Lawn Care</h5>
+                                <p>Upper Hill Lawns • KES 2,000</p>
+                            </div>
+                            <span class="distance-tag">📍 1.1 km away</span>
+                        </div>
+                    </div>
+                </div>
+                 
+                <div id="lowerFeedSection"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mount Map Canvas Centered on Nairobi Central Coordinates
+        const map = L.map('radarMap').setView([-1.286389, 36.817223], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const markers = [
+            L.marker([-1.2921, 36.8219]).addTo(map).bindPopup('<b>LAN Auditing</b><br>KES 7,500'),
+            L.marker([-1.2815, 36.8130]).addTo(map).bindPopup('<b>Laundry Job</b><br>KES 1,200'),
+            L.marker([-1.2995, 36.8012]).addTo(map).bindPopup('<b>Grass Cutting</b><br>KES 2,000')
+        ];
+
+        // Handles switching between Map View Canvas and Lightweight text list
+        function toggleRadarDisplay(targetView) {
+            const mapPill = document.getElementById('pillMap');
+            const listPill = document.getElementById('pillList');
+            const mapCanvas = document.getElementById('radarMap');
+            const listCanvas = document.getElementById('radarList');
+
+            if(targetView === 'MAP') {
+                mapPill.classList.add('active');
+                listPill.classList.remove('active');
+                mapCanvas.style.display = "block";
+                listCanvas.style.display = "none";
+                setTimeout(() => { map.invalidateSize(); }, 150);
+            } else {
+                listPill.classList.add('active');
+                mapPill.classList.remove('active');
+                mapCanvas.style.display = "none";
+                listCanvas.style.display = "flex";
+            }
+        }
+
+        // Functional event driver for form UI changes
+        function handleLocationToggle(val) {
+            const box = document.getElementById('customLocationBox');
+            if (box) {
+                box.style.display = (val === 'CUSTOM_TARGET') ? "flex" : "none";
+            }
+        }
+
+        // Hard-coded Mutation Engine injecting precise inputs into the view state
+        function togglePlatformMode(mode) {
+            const workerBtn = document.getElementById('modeWorker');
+            const employerBtn = document.getElementById('modeEmployer');
+            const sideNav = document.getElementById('sideNavTitle');
+            const radarTitle = document.getElementById('radarTitle');
+            const actionDeck = document.getElementById('actionDeck');
+            const lowerFeed = document.getElementById('lowerFeedSection');
+
+            if(mode === 'WORKER') {
+                workerBtn.classList.add('active');
+                employerBtn.classList.remove('active');
+                sideNav.innerText = "🛠️ Technician Hub";
+                radarTitle.innerText = "kwani radar ni gani? (gigs available)";
+
+                actionDeck.innerHTML = `
+                    <h3 style="margin-top:0; font-size:16px; color:var(--primary-navy);">My Professional Profile</h3>
+                    <!-- Profile editing is a UI preview only: there is no backing servlet yet, so the
+                         form intentionally does not submit. See README "Roadmap" before wiring this up. -->
+                    <form onsubmit="return false;">
+                        <div class="field-group">
+                            <label>Full Profile Identity</label>
+                            <input type="text" name="workerName" value="J K" required>
+                        </div>
+                        <div class="field-group">
+                            <label>Core Service Category</label>
+                            <select id="skillsSelect" name="coreSkill">
+                                <option value="ICT">ICT, Networking &amp; API Setup</option>
+                                <option value="CLEANING">House Cleaning &amp; Laundry Services</option>
+                                <option value="GARDENING">Gardening &amp; Grass Cutting</option>
+                                <option value="CHEF">Personal Chef &amp; Catering</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label>Primary Work Location Base</label>
+                            <input type="text" id="workerLoc" name="workLocation" value="Mombasa Terminus / Nairobi Central">
+                        </div>
+                        <button type="button" class="save-btn" disabled
+                                title="Profile editing is coming soon"
+                                style="opacity:0.6; cursor:not-allowed;">Update Portfolio Credentials (coming soon)</button>
+                    </form>
+                `;
+
+                lowerFeed.innerHTML = `
+                    <h3 style="font-size:16px; margin-bottom:10px; color:var(--primary-navy);">Recent Reviews as a Worker</h3>
+                    <div class="history-card">
+                        <div class="history-header"><span>Client: Apex Logistics Ltd</span><span class="stars">★★★★★</span></div>
+                        <p class="review-text">"Excellently hard-coded our custom API flow parameters from scratch. Clean work!"</p>
+                    </div>
+                `;
+            } else {
+                employerBtn.classList.add('active');
+                workerBtn.classList.remove('active');
+                sideNav.innerText = "💼 Hiring Center";
+                radarTitle.innerText = "kwani radar ni gani? (your active posts)";
+
+                // COMPREHENSIVE INPUT EDITS FOR REFINED CASUAL GIG STRUCTURING
+                actionDeck.innerHTML = `
+                    <h3 style="margin-top:0; font-size:16px; color:var(--primary-navy);">Quick-Post a Casual Gig</h3>
+                    <form action="PostCasualGigServlet" method="POST">
+                        <div class="field-group">
+                            <label>Task / Assignment Title</label>
+                            <input type="text" name="gigTitle" placeholder="e.g., House Cleaning & Laundry" required>
+                        </div>
+                        <div class="field-group">
+                            <label>Detailed Scope of Work Description</label>
+                            <textarea name="gigDescription" rows="3" placeholder="Specify exactly what tasks need to be completed..."></textarea>
+                        </div>
+                        <div class="row-grid">
+                            <div class="field-group">
+                                <label>Workers Needed</label>
+                                <input type="number" name="workersNeeded" min="1" value="1" required>
+                            </div>
+                            <div class="field-group">
+                                <label>Pay Per Person (KES)</label>
+                                <input type="number" name="payPerHead" min="50" value="1000" required>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Job Site Placement Mode</label>
+                            <select name="locationMode" id="locationToggle" onchange="handleLocationToggle(this.value)">
+                                <option value="CURRENT_GPS">Use My Active Location GPS</option>
+                                <option value="CUSTOM_TARGET">Specify Custom Coordinates/Neighborhood</option>
+                            </select>
+                        </div>
+                        <div class="field-group" id="customLocationBox" style="display:none;">
+                            <label>Target Neighborhood Name / Coordinates</label>
+                            <input type="text" name="targetLocation" placeholder="e.g., Kilimani, Woodley Appts">
+                        </div>
+                        <button type="submit" class="save-btn" style="background-color: var(--vibrant-purple);">Broadcast Gig onto Street Radar</button>
+                    </form>
+                `;
+
+                lowerFeed.innerHTML = `
+                    <h3 style="font-size:16px; margin-bottom:10px; color:var(--primary-navy);">Recent Reviews as an Employer</h3>
+                    <div class="history-card" style="border-left-color: var(--emerald-green);">
+                        <div class="history-header"><span>Worker: Mwangi J. (Gardener)</span><span class="stars">★★★★★</span></div>
+                        <p class="review-text">"Paid immediately after the grass cutting task was complete. Great communication."</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Bootstrap profile layout on page load configuration
+        togglePlatformMode('WORKER');
+    </script>
+</body>
+</html>
