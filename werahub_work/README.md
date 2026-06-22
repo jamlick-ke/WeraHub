@@ -7,7 +7,7 @@ Spring Boot also owns dependency management, configuration, and the connection-p
 
 ## Tech stack
 
-- Java 17
+- Java 17+
 - Spring Boot 3.3.x (embedded Tomcat, `spring-boot-starter-web`)
 - Jakarta Servlet 6 (servlets registered as Spring beans)
 - Spring JDBC + HikariCP connection pool
@@ -83,6 +83,18 @@ http://localhost:8080/
 The root path redirects to `login.html`. The app starts even when Oracle is unreachable — JDBC
 connections are created lazily on the first request that needs the database.
 
+### Quick start without Oracle (H2 dev profile)
+
+If you do not have an Oracle database, activate the `dev` profile to use an embedded H2 database
+that creates all tables automatically on startup:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+The H2 web console is available at `http://localhost:8080/h2-console` (JDBC URL:
+`jdbc:h2:mem:werahub`, user `sa`, no password). Data lives only in memory and resets on restart.
+
 Workers land on `personal_dashboard.html` after login; enterprise administrators land on
 `enterprise_dashboard.html` (routing is based on whether the account administers an enterprise).
 
@@ -90,11 +102,12 @@ Workers land on `personal_dashboard.html` after login; enterprise administrators
 
 Use [`database/schema.sql`](database/schema.sql) for a fresh Oracle schema and
 [`database/migration-notes.md`](database/migration-notes.md) for an overview of each table. The
-servlet layer currently expects these tables in the `JEFF` schema:
+servlet layer uses these tables (unqualified names, resolved against the default schema of the
+connected DB user):
 
-- `JEFF.WH_USERS`: `EMAIL`, `FULL_NAME`, `PASSWORD`, `NATIONAL_ID`, `PHONE`, `LOCATION`, `ROLE`
-- `JEFF.WH_ENTERPRISES`: `ENTERPRISE_ID`, `COMPANY_NAME`, `ADMIN_EMAIL`
-- `JEFF.WH_CASUAL_GIGS`: `EMPLOYER_EMAIL`, `GIG_TITLE`, `GIG_DESCRIPTION`, `WORKERS_NEEDED`,
+- `WH_USERS`: `EMAIL`, `FULL_NAME`, `PASSWORD`, `NATIONAL_ID`, `PHONE`, `LOCATION`, `ROLE`
+- `WH_ENTERPRISES`: `ENTERPRISE_ID`, `COMPANY_NAME`, `ADMIN_EMAIL`
+- `WH_CASUAL_GIGS`: `EMPLOYER_EMAIL`, `GIG_TITLE`, `GIG_DESCRIPTION`, `WORKERS_NEEDED`,
   `PAY_PER_HEAD`, `LOCATION_MODE`, `TARGET_LOCATION`, `POSTER_TYPE`, `ENTERPRISE_ID`
 
 ![ER diagram](docs/diagrams/er-diagram.png)
@@ -139,6 +152,7 @@ mvn spring-boot:run # run the app locally (embedded Tomcat)
 mvn clean package   # build the executable target/werahub.jar
 mvn clean verify    # full build + tests
 java -jar target/werahub.jar   # run the packaged app
+mvn spring-boot:run -Dspring-boot.run.profiles=dev  # run with H2 (no Oracle needed)
 ```
 
 To regenerate the diagrams after editing the `.puml` sources:

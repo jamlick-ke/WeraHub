@@ -33,7 +33,7 @@ public class PostCasualGigServlet extends HttpServlet {
             return;
         }
 
-        String sqlInsert = "INSERT INTO JEFF.WH_CASUAL_GIGS ("
+        String sqlInsert = "INSERT INTO WH_CASUAL_GIGS ("
                 + " EMPLOYER_EMAIL, GIG_TITLE, GIG_DESCRIPTION, WORKERS_NEEDED, "
                 + " PAY_PER_HEAD, LOCATION_MODE, TARGET_LOCATION, POSTER_TYPE, ENTERPRISE_ID"
                 + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";

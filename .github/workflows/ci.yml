@@ -11,6 +11,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: werahub_work
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,6 +25,7 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          cache-dependency-path: werahub_work/pom.xml
 
       - name: Test and package
         run: mvn --batch-mode verify

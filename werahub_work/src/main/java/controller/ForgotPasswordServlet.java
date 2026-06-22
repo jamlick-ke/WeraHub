@@ -28,7 +28,7 @@ public class ForgotPasswordServlet extends HttpServlet {
             return;
         }
 
-        String resetSql = "UPDATE JEFF.WH_USERS SET PASSWORD = ? WHERE EMAIL = ?";
+        String resetSql = "UPDATE WH_USERS SET PASSWORD = ? WHERE EMAIL = ?";
 
         try {
             try (Connection conn = Database.getConnection();

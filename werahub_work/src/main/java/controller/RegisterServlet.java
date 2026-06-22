@@ -54,7 +54,7 @@ public class RegisterServlet extends HttpServlet {
     }
 
     private void insertUser(Connection conn, RegistrationForm form) throws SQLException {
-        String sql = "INSERT INTO JEFF.WH_USERS "
+        String sql = "INSERT INTO WH_USERS "
                 + "(EMAIL, FULL_NAME, PASSWORD, NATIONAL_ID, PHONE, LOCATION, ROLE) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -74,7 +74,7 @@ public class RegisterServlet extends HttpServlet {
      * the same {@code fullName}/{@code nationalId} fields the form repurposes for that role.
      */
     private void insertEnterprise(Connection conn, RegistrationForm form) throws SQLException {
-        String sql = "INSERT INTO JEFF.WH_ENTERPRISES "
+        String sql = "INSERT INTO WH_ENTERPRISES "
                 + "(COMPANY_NAME, ADMIN_EMAIL, BUSINESS_REGISTRATION_NUMBER) "
                 + "VALUES (?, ?, ?)";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
